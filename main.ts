@@ -12,13 +12,32 @@ function countSentences(text: string): number {
   return text.split(/[.!?]+/).filter((s) => s.trim().length > 0).length;
 }
 
+function hasNoLineBreaks(text: string): boolean {
+  return !/[\r\n\u2028\u2029]/.test(text);
+}
+
+function hasNoEdgeWhitespace(text: string): boolean {
+  return text === text.trim();
+}
+
+function endsWithSingleTerminator(text: string): boolean {
+  const terminators = text.match(/[.!?]/g) ?? [];
+  return terminators.length === 1 && /[.!?]$/.test(text);
+}
+
 function validate(text: string): void {
   if (text.length < 1 || text.length > 180) {
     throw new Error(`entry must be 1-180 chars, got ${text.length}`);
   }
   if (text.trim().length === 0) throw new Error("entry must not be only whitespace");
-  if (text.includes("\n") || text.includes("\r")) {
+  if (!hasNoEdgeWhitespace(text)) {
+    throw new Error("entry must not start or end with whitespace");
+  }
+  if (!hasNoLineBreaks(text)) {
     throw new Error("entry must be a single line");
+  }
+  if (!endsWithSingleTerminator(text)) {
+    throw new Error("entry must end with exactly one sentence terminator");
   }
   const sentences = countSentences(text);
   if (sentences !== 1) {
